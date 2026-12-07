@@ -307,7 +307,7 @@ scrape_configs:
 
 ## Limitações conhecidas
 
-Ficaram como estavam no fim da fase Docker e foram tratadas na versão Kubernetes:
+Ficaram como estavam no fim da fase Docker:
 
 | Limitação | Efeito |
 | --- | --- |
@@ -316,6 +316,9 @@ Ficaram como estavam no fim da fase Docker e foram tratadas na versão Kubernete
 | Deploy com a tag `latest` | O rollback não aponta para uma versão específica |
 | `python:3.9-slim` e Flask 2.2 | O Python 3.9 saiu de suporte em out/2025 |
 | `docker-compose.yml` usa a imagem `taskboard:dev` e sobe um Postgres que a API não usa | Sobra da primeira versão do projeto |
+| `app.py` termina com `app.run(debug=True)` | O modo debug é do servidor de desenvolvimento (`python app.py`); o gunicorn da imagem não passa por ele |
+| Dockerfile sem `USER` | O container roda como root |
+| Um único teste (`GET /tasks`) | As rotas `POST`, `PUT` e `DELETE` não têm cobertura |
 | Stacks do Traefik e de observabilidade fora do Git | O ambiente não pode ser recriado só a partir do repositório |
 
 ## Do Swarm para o Kubernetes
