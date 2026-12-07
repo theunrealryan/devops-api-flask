@@ -4,7 +4,7 @@ API Flask com CI/CD auto-hospedado (Gitea Actions), em Docker Swarm atrás do Tr
 
 Montei este ambiente como sandbox durante o estágio de DevOps na Defensoria Pública do Estado do Pará (jun a nov/2025), para praticar Docker Swarm, Traefik, GitLab CI, Gitea Actions e observabilidade em casa. Ambiente pessoal, sem dados nem configurações da Defensoria.
 
-> **Status:** a fase Docker está encerrada e o repositório fica como registro. A continuação, com a mesma API migrada para Kubernetes (K3s), está em [theunrealryan/homelab-k8s](https://github.com/theunrealryan/homelab-k8s).
+> **Status:** a fase Docker da API está encerrada e o repositório fica como registro. A continuação, com a mesma API migrada para Kubernetes (K3s), está em [theunrealryan/homelab-k8s](https://github.com/theunrealryan/homelab-k8s).
 
 ## Sumário
 
@@ -28,8 +28,8 @@ Montei este ambiente como sandbox durante o estágio de DevOps na Defensoria Pú
 | jun/2025 | API Flask, Dockerfile e pipeline no GitLab CI (build, teste, deploy manual no Swarm e espelho do repositório para o GitHub) |
 | ago/2025 | Pipeline no Gitea Actions: testes, build e push no Docker Hub, deploy no Swarm por SSH |
 | set/2025 | Stack de observabilidade documentada: Prometheus, Loki, Grafana, cAdvisor, Node Exporter e Promtail |
-| nov/2026 | [Lab de gargalo de banco de dados](labs/db-bottleneck/) usado na palestra da live 24h Black Friday da LINUXtips |
-| dez/2026 | Fase Docker encerrada; migração para Kubernetes em [homelab-k8s](https://github.com/theunrealryan/homelab-k8s) |
+| nov/2026 | [Lab independente de gargalo de banco de dados](labs/db-bottleneck/) adicionado ao repo, usado na palestra da live 24h Black Friday da LINUXtips |
+| dez/2026 | Migração da API para Kubernetes em [homelab-k8s](https://github.com/theunrealryan/homelab-k8s); a fase Docker da API fica como registro |
 
 ## Arquitetura
 
