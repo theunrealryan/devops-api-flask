@@ -1,8 +1,8 @@
 # devops-api-flask: homelab Docker
 
-Homelab de DevOps em Docker: uma API Flask entregue por pipeline de CI/CD auto-hospedado, rodando em Docker Swarm atrás do Traefik, com métricas e logs em Prometheus, Loki e Grafana.
+API Flask com CI/CD auto-hospedado (Gitea Actions), em Docker Swarm atrás do Traefik, com Prometheus, Loki e Grafana.
 
-Montei este ambiente como sandbox durante o estágio de DevOps na Defensoria Pública do Estado do Pará (jun a nov/2025), para praticar em casa a stack que usava no trabalho: Docker Swarm, Traefik, GitLab CI, Gitea Actions e observabilidade. É um ambiente pessoal e não contém configuração, dados ou sistemas da Defensoria.
+Montei este ambiente como sandbox durante o estágio de DevOps na Defensoria Pública do Estado do Pará (jun a nov/2025), para praticar Docker Swarm, Traefik, GitLab CI, Gitea Actions e observabilidade em casa. Ambiente pessoal, sem dados nem configurações da Defensoria.
 
 > **Status:** a fase Docker está encerrada e o repositório fica como registro. A continuação, com a mesma API migrada para Kubernetes (K3s), está em [theunrealryan/homelab-k8s](https://github.com/theunrealryan/homelab-k8s).
 
