@@ -99,7 +99,7 @@ flowchart TD
 
 ## O que está versionado
 
-O repositório guarda a aplicação e os pipelines. A stack do Traefik e a de observabilidade viviam no próprio host do homelab (o pipeline faz deploy a partir de `/srv/docker/stacks/traefik-stack`) e não foram versionadas aqui; os trechos de configuração da seção [Observabilidade](#observabilidade) são a referência que ficou.
+O repositório guarda a aplicação e os pipelines. A stack do Traefik e a de observabilidade viviam no próprio host do homelab (o pipeline faz deploy a partir de `<STACK_DIR>`) e não foram versionadas aqui; os trechos de configuração da seção [Observabilidade](#observabilidade) são a referência que ficou.
 
 ```
 .
@@ -109,7 +109,7 @@ O repositório guarda a aplicação e os pipelines. A stack do Traefik e a de ob
 ├─ tests/test_api.py             # Teste da rota GET /tasks
 ├─ app.py                        # API Flask
 ├─ Dockerfile                    # Imagem python:3.9-slim com gunicorn
-├─ docker-compose.yml            # Compose de desenvolvimento (API + Postgres)
+├─ docker-compose.yml            # Compose da primeira versão (imagem taskboard:dev + Postgres sem uso, ver Limitações)
 ├─ pyproject.toml
 ├─ pytest.ini
 └─ requirements.txt
@@ -207,6 +207,8 @@ Primeira versão do pipeline. O build usa Docker-in-Docker e publica no registry
 
 cAdvisor e Node Exporter rodam em modo `global` (um por nó). Prometheus, Loki e Grafana ficam presos ao *manager* por `placement.constraints`.
 
+Trecho parcial da stack: não define Promtail, Node Exporter nem Traefik, citados acima.
+
 ```yaml
 services:
   prometheus:
@@ -263,7 +265,6 @@ networks:
     external: true
 
 volumes:
-  prometheus-data:
   loki_data:
   grafana_data:
 ```
@@ -302,7 +303,7 @@ scrape_configs:
 
 ## Lab: gargalo de banco de dados
 
-[`labs/db-bottleneck`](labs/db-bottleneck/) é o lab da palestra "Funciona na minha máquina (grande): o paliativo do scale-up", da live 24h Black Friday da LINUXtips (nov/2026). Em Docker Compose, com PostgreSQL, Valkey e k6, ele mede o efeito de aumentar a máquina, criar índice, usar cache e rodar migrações com e sem `lock_timeout`. Instruções e resultados medidos estão no [README do lab](labs/db-bottleneck/README.md).
+[`labs/db-bottleneck`](labs/db-bottleneck/) é o lab da palestra "Funciona na minha máquina (grande): o paliativo do scale-up", da live 24h Black Friday da LINUXtips (nov/2026). Em Compose (Postgres, Valkey, API) mais k6 nativo, ele mede o efeito de aumentar a máquina, criar índice, usar cache e rodar migrações com e sem `lock_timeout`. Instruções e resultados medidos estão no [README do lab](labs/db-bottleneck/README.md).
 
 ## Limitações conhecidas
 
