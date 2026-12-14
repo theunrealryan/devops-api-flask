@@ -119,7 +119,7 @@ flowchart TB
     net{{"Rede overlay externa<br/>web / traefik_proxy"}}
 
     subgraph manager["Nó manager"]
-      stackdir["Stack no host<br/>/srv/docker/stacks/traefik-stack"]
+      stackdir["Stack no host<br/>STACK_DIR"]
       prom["Prometheus"]
       loki["Loki"]
       lokivol[("volume loki_data")]
