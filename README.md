@@ -95,7 +95,7 @@ flowchart TD
 | Aplicação | Python + Flask + gunicorn | API REST de tarefas |
 | Orquestração | Docker Swarm | *Stacks*, *services*, *rolling update* e *rollback* |
 | Observabilidade | Prometheus, Loki, Grafana, cAdvisor, Node Exporter, Promtail | Métricas e logs da plataforma |
-| Testes | pytest + pytest-cov | Teste de rota e cobertura |
+| Testes | pytest + pytest-cov | Testes das rotas e cobertura |
 
 ### Diagrama de arquitetura
 
@@ -178,9 +178,9 @@ O repositório guarda a aplicação e os pipelines. A stack do Traefik e a de ob
 ├─ .gitea/workflows/deploy.yml   # Pipeline do Gitea Actions (teste, build/push, deploy por SSH)
 ├─ .gitlab-ci.yml                # Pipeline do GitLab CI (build, teste, deploy manual, espelho no GitHub)
 ├─ labs/db-bottleneck/           # Lab da palestra na LINUXtips (Compose + Postgres + Valkey + k6)
-├─ tests/test_api.py             # Teste da rota GET /tasks
+├─ tests/test_api.py             # Testes do CRUD, do 400 e do 404
 ├─ app.py                        # API Flask
-├─ Dockerfile                    # Imagem python:3.9-slim com gunicorn
+├─ Dockerfile                    # Imagem python:3.13-slim (por digest) com gunicorn
 ├─ docker-compose.yml            # Compose da primeira versão (imagem taskboard:dev + Postgres sem uso, ver Limitações)
 ├─ pyproject.toml
 ├─ pytest.ini
@@ -386,12 +386,12 @@ Ficaram como estavam no fim da fase Docker:
 | Tarefas em memória | Dados somem no restart e divergem entre réplicas |
 | Sem rota de *health check* | O orquestrador só sabe se o processo está de pé, não se a API responde |
 | Deploy com a tag `latest` | O rollback não aponta para uma versão específica |
-| `python:3.9-slim` e Flask 2.2 | O Python 3.9 saiu de suporte em out/2025 |
 | `docker-compose.yml` usa a imagem `taskboard:dev` e sobe um Postgres que a API não usa | Sobra da primeira versão do projeto |
 | `app.py` termina com `app.run(debug=True)` | O modo debug é do servidor de desenvolvimento (`python app.py`); o gunicorn da imagem não passa por ele |
 | Dockerfile sem `USER` | O container roda como root |
-| Um único teste (`GET /tasks`) | As rotas `POST`, `PUT` e `DELETE` não têm cobertura |
 | Stacks do Traefik e de observabilidade fora do Git | O ambiente não pode ser recriado só a partir do repositório |
+
+Em dez/2026 a imagem passou de `python:3.9-slim` para `python:3.13-slim`, fixada por digest, com Flask 3.1.3, Werkzeug 3.1.9 e gunicorn 27.0.1. Antes da troca, entraram testes do CRUD, do 400 e do 404. Os 5 testes passaram na versão antiga (Python 3.9.25, Flask 2.2.2, Werkzeug 2.3.8, cobertura de 97%, com 22 avisos de depreciação) e na nova (Python 3.13.18, sem nenhum aviso, rodando com `-W error::DeprecationWarning`). A imagem nova subiu com o gunicorn e respondeu ao `POST` e ao `GET /tasks`.
 
 ## Do Swarm para o Kubernetes
 
