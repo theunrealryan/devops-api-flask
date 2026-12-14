@@ -97,6 +97,78 @@ flowchart TD
 | Observabilidade | Prometheus, Loki, Grafana, cAdvisor, Node Exporter, Promtail | Métricas e logs da plataforma |
 | Testes | pytest + pytest-cov | Teste de rota e cobertura |
 
+### Diagrama de arquitetura
+
+O fluxograma acima segue o código do `git push` até o deploy e a requisição até a API. O diagrama abaixo mostra onde cada peça roda: o Gitea e o registry fora do cluster, os serviços do Swarm, a rede *overlay* que eles compartilham e os volumes. Ele junta o que está versionado neste repositório com o que a seção [Observabilidade](#observabilidade) descreve das stacks que ficaram no host.
+
+```mermaid
+flowchart TB
+  client["Cliente<br/>HTTPS em api.DOMINIO"]
+
+  subgraph cicd["CI/CD"]
+    gitea["Gitea Server"]
+    runner["Runner do Gitea Actions<br/>pytest · docker build · push · SSH"]
+    gitlab["GitLab CI<br/>primeira versão"]
+  end
+
+  hub[("Docker Hub<br/>devops-api-flask:latest")]
+  glreg[("Registry do GitLab<br/>tag = SHA curto")]
+  github[("GitHub<br/>espelho do repositório")]
+
+  subgraph swarm["Cluster Docker Swarm"]
+    net{{"Rede overlay externa<br/>web / traefik_proxy"}}
+
+    subgraph manager["Nó manager"]
+      stackdir["Stack no host<br/>/srv/docker/stacks/traefik-stack"]
+      prom["Prometheus"]
+      loki["Loki"]
+      lokivol[("volume loki_data")]
+      graf["Grafana<br/>data sources provisionados por arquivo"]
+      grafvol[("volume grafana_data")]
+    end
+
+    traefik["Traefik<br/>TLS e rotas pelas labels do Swarm"]
+    api["Serviço api<br/>Flask + gunicorn :5000<br/>réplicas (ex.: 3) · tarefas em memória"]
+
+    subgraph global["Em cada nó"]
+      cad["cAdvisor<br/>mode: global"]
+      ne["Node Exporter<br/>mode: global"]
+      pt["Promtail"]
+    end
+  end
+
+  client -->|"HTTPS"| traefik
+  traefik -->|":5000 pela overlay"| api
+
+  gitea -->|"push na main"| runner
+  runner -->|"push"| hub
+  runner -->|"SSH: docker stack deploy"| stackdir
+  stackdir -.->|"cria e atualiza"| api
+  hub -.->|"pull"| api
+
+  gitlab -->|"build com DinD"| glreg
+  gitlab -->|"mirror por SSH"| github
+  glreg -.->|"deploy manual: docker service update"| api
+
+  prom -->|"scrape :8080"| traefik
+  prom -->|"tasks.cadvisor :8080"| cad
+  prom -->|"tasks.node-exporter :9100"| ne
+  pt -->|"logs dos containers"| loki
+  loki --> lokivol
+  graf --> grafvol
+  graf --> prom
+  graf --> loki
+
+  traefik --- net
+  api --- net
+  prom --- net
+  cad --- net
+  loki --- net
+  graf --- net
+```
+
+Prometheus, Loki e Grafana ficam presos ao *manager* por `placement.constraints`; cAdvisor e Node Exporter rodam um por nó. A rede aparece com os dois nomes usados nos trechos deste README: `web` no exemplo da API e `traefik_proxy` na stack de observabilidade.
+
 ## O que está versionado
 
 O repositório guarda a aplicação e os pipelines. A stack do Traefik e a de observabilidade viviam no próprio host do homelab (o pipeline faz deploy a partir de `<STACK_DIR>`) e não foram versionadas aqui; os trechos de configuração da seção [Observabilidade](#observabilidade) são a referência que ficou.
