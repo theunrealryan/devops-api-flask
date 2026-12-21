@@ -2,7 +2,7 @@
 
 API Flask com CI/CD auto-hospedado (Gitea Actions), em Docker Swarm atrás do Traefik, com Prometheus, Loki e Grafana.
 
-Montei este ambiente como sandbox durante o estágio de DevOps na Defensoria Pública do Estado do Pará (jun a nov/2025), para praticar Docker Swarm, Traefik, GitLab CI, Gitea Actions e observabilidade em casa. Ambiente pessoal, sem dados nem configurações da Defensoria.
+Montei este ambiente como sandbox durante um estágio de DevOps (jun a nov/2025), para praticar Docker Swarm, Traefik, GitLab CI, Gitea Actions e observabilidade em casa. Ambiente pessoal, sem dados nem configurações do estágio.
 
 > **Status:** a fase Docker da API está encerrada e o repositório fica como registro. A continuação, com a mesma API migrada para Kubernetes (K3s), está em [theunrealryan/homelab-k8s](https://github.com/theunrealryan/homelab-k8s).
 
